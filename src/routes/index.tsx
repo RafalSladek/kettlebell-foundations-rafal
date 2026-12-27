@@ -1,23 +1,18 @@
 import { createFileRoute } from "@tanstack/react-router";
 
-// The home route ships no og:image, so serve-time hosting can inject the
-// project's social preview (explicit og:image or latest screenshot).
-export const Route = createFileRoute("/")({
-  component: Index,
-});
+import { AuthPage } from "@/components/auth-page";
 
-// IMPORTANT: Replace this placeholder. See ./README.md for routing conventions.
-function Index() {
-  return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
-    >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
-      />
-    </div>
-  );
-}
+// Signed-out visitors only ever see the sign-in screen; signed-in ones are sent to their diary.
+export const Route = createFileRoute("/")({
+  head: () => ({
+    meta: [
+      { title: "Kettlebell Foundations — Sign in" },
+      { name: "description", content: "Sign in to your private beginner kettlebell training diary." },
+      { property: "og:title", content: "Kettlebell Foundations" },
+      { property: "og:description", content: "A private beginner kettlebell training diary." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
+  }),
+  component: AuthPage,
+});

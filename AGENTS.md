@@ -28,3 +28,10 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+
+- Diary data is read and written from the browser Supabase client under row-level security; owner columns default to `auth.uid()` and the client never sends `user_id`. Why: ownership is enforced by the database, not by app code.
+- A workout's exercises and sets are stored as validated JSON on its `workout_sessions` row (schema in `src/lib/diary.ts`). Why: one save is atomic, so drafts and edits can't be half-written.
+- Counting, suggestion and import rules live as pure functions in `src/lib/diary.ts` with tests in `src/test/diary.test.ts`; static training content lives in `src/lib/program.ts`. Why: rules stay testable and separate from screens.
+- Protected screens live under `src/routes/_authenticated/` (client-only gate); `/` and `/auth` both render the sign-in screen. Why: signed-out visitors must never see app screens.
