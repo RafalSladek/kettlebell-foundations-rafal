@@ -122,6 +122,20 @@ export function AuthPage() {
     }
   }
 
+  async function signInWithGoogle() {
+    setBusy(true);
+    setError(null);
+    const { error: oauthError } = await supabase.auth.signInWithOAuth({
+      provider: "google",
+      options: { redirectTo: window.location.origin },
+    });
+    // On success the browser leaves for Google, so the button stays busy.
+    if (oauthError) {
+      setError(oauthError.message);
+      setBusy(false);
+    }
+  }
+
   async function resendConfirmation() {
     setBusy(true);
     setError(null);
@@ -227,6 +241,18 @@ export function AuthPage() {
               </Button>
             )}
           </form>
+
+          {mode !== "forgot" && (
+            <Button
+              type="button"
+              variant="outline"
+              className="mt-3 h-11 w-full"
+              disabled={busy}
+              onClick={() => void signInWithGoogle()}
+            >
+              Continue with Google
+            </Button>
+          )}
 
           <div className="mt-5 border-t pt-4 text-sm text-muted-foreground">
             {mode === "signin" ? (

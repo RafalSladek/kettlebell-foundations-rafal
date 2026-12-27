@@ -13,25 +13,21 @@ Crucial guided warm-up before each workout (about 8 minutes): 2 min gentle march
 Progress: real data only, weekly sessions (goal 2), total sessions, sets, reps, duration, week chart, history expandable by date including every logged exercise and set, selectable exercise progression over time: weights, sets (series), reps/seconds per-side and exercise details; chart latest best load progression and table exact sets per workout. Filters, empty states, clear save/sync feedback. Beginner 12-week roadmap as guidance: weeks 1–2 technique, 3–4 repeat with consistency, 5–8 add reps/set if easy, 9–12 heavier only when ready. Sources: https://thefitnessphantom.com/kettlebell-15-minute-full-body-workout and https://thefitnessphantom.com/12-week-kettlebell-program-pdf (this is a safer custom adaptation, not the original program). 
 Prioritize secure real persistence/authentication and actual tracking functions over visual embellishment. Do not pre-populate exercise history. After building, verify functionality and identify any deployment blockers.
 
-This project was built with [Lovable](https://lovable.dev).
+This project started on [Lovable](https://lovable.dev) and is now self-managed.
 
-**Live app**: https://kettlebell-foundations-rafal.lovable.app
-
-## Build with Lovable
-
-Continue developing this project in the [Lovable editor](https://lovable.dev/projects/75375e18-cfc1-4a87-a7d4-f175815459ce).
-
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: every change made in Lovable is committed straight to this repository.
-- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
+**Live app**: https://kettlebell.rafal-sladek.com
 
 ## Development
 
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
+You need [Bun](https://bun.sh).
 
 ```sh
-git clone <this-repository-url>
-cd <repository-name>
-npm i
-npm run dev
+bun install
+bun run dev
 ```
+
+The app talks to a hosted Supabase project, so data entered in local development is real data. Restart the dev server after changing `.env`.
+
+## Deployment
+
+A push to `main` builds the static site and publishes it to GitHub Pages. Database and auth changes are applied separately with the Supabase CLI; see `AGENTS.md`.

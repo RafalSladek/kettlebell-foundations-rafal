@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite dev",
-    "build": "vite build",
+    "build": "vite build && node -e \"const fs=require('node:fs');for(const f of ['index.html','404.html'])fs.copyFileSync('dist/client/_shell.html','dist/client/'+f)\"",
     "build:dev": "vite build --mode development",
     "preview": "vite preview",
     "lint": "eslint .",
@@ -94,6 +94,7 @@
     "nitro": "3.0.260603-beta",
     "postgres": "^4.4.0",
     "prettier": "^3.7.3",
+    "supabase": "^3.8.0",
     "typescript": "^5.8.3",
     "typescript-eslint": "^8.73.0",
     "vite": "8.1.7",
