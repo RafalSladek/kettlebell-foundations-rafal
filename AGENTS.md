@@ -2,7 +2,7 @@
 
 - The app is a static SPA on GitHub Pages at https://kettlebell.rafal-sladek.com. A push to `main` deploys it (`.github/workflows/pages.yml`). There is no application server.
 - The backend is the owner's Supabase project `gtvbsrqcrnnqrgxgxxty`. Lovable is no longer connected.
-- **Database.** Add a migration with `npx supabase migration new <name>`, preview with `npx supabase db push --dry-run --remote`, and push only after the owner agrees. `drizzle/` is history from Lovable; do not extend it.
+- **Database.** Add a migration with `npx supabase migration new <name>`, preview with `npx supabase db push --dry-run --remote`, and push only after the owner agrees.
 - **Auth settings.** Keep them in `supabase/config.toml`. Run `npx supabase config diff` and get the owner's agreement before `config push`. Google credentials live in `.env.local`, and the CLI needs them exported in the shell.
 - **Secrets.** `.env` is committed because the deploy build reads it, so it holds only public values. Secrets go in `.env.local`, which git ignores.
 

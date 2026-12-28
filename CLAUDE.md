@@ -32,11 +32,11 @@ TanStack Start (SPA mode, static output) + React Query + Supabase, originally bu
 
 **Auth.** The `_authenticated` layout is `ssr: false` and checks `supabase.auth.getUser()` in `beforeLoad`. The single `onAuthStateChange` listener in `src/routes/__root.tsx` keeps routes and the query cache in step.
 
-**No server.** `vite.config.ts` turns nitro off and enables SPA mode; only `dist/client` is deployed, with the shell copied to `index.html` and `404.html` by the build script. Server functions, `src/server.ts` and the server middleware in `src/start.ts` do not run in production. `@lovable.dev/vite-tanstack-config` still supplies the Vite plugins; see the comment in `vite.config.ts` before adding any.
+**No server.** `vite.config.ts` enables TanStack Start's SPA mode; only `dist/client` is deployed, with the shell copied to `index.html` and `404.html` by the build script. Do not add server functions or server middleware: nothing runs them in production.
 
 ## Pitfalls
 
 - **Exercise keys in `src/lib/program.ts` are stored data.** `rowToSession` validates a row's whole `exercises` array and falls back to `[]` if any entry fails. Renaming or removing a key, or tightening the zod schemas in `diary.ts`, makes old workouts look empty, lets the next save overwrite them with nothing, and makes old export files fail to import.
-- **Schema lives in `supabase/migrations/`.** `drizzle/` is left over from Lovable. `src/integrations/supabase/types.ts` mirrors the schema; regenerate it with `npx supabase gen types` rather than editing it.
+- **Schema lives in `supabase/migrations/`.** `src/integrations/supabase/types.ts` mirrors the schema; regenerate it with `npx supabase gen types` rather than editing it.
 - **Strict TypeScript.** `exactOptionalPropertyTypes`, `noUncheckedIndexedAccess` and `noPropertyAccessFromIndexSignature` are on (hence `process.env["NAME"]`).
 - **Product rules.** Only completed sets count; suggested loads repeat the last completed ones and never increase on their own; no seeded or invented history; swings stay opt-in behind `swing_ready`; no heavy overhead pressing in the beginner plan.
