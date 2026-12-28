@@ -4,12 +4,13 @@ import { ArrowLeft } from "lucide-react";
 
 import { RouteError, RouteNotFound, RoutePending } from "@/components/route-states";
 import { SessionEditor } from "@/components/session-editor";
+import { t as translateNow, useT } from "@/lib/i18n";
 import { sessionsQuery, settingsQuery } from "@/lib/diary-queries";
 
 export const Route = createFileRoute("/_authenticated/session/$id")({
   head: () => ({
     meta: [
-      { title: "Edit workout — Kettlebell Foundations" },
+      { title: `${translateNow("Edit workout")} — Kettlebell Foundations` },
       { name: "description", content: "Review or correct a saved workout." },
       { property: "og:title", content: "Edit workout — Kettlebell Foundations" },
       { property: "og:description", content: "Review or correct a saved workout." },
@@ -30,6 +31,7 @@ export const Route = createFileRoute("/_authenticated/session/$id")({
 });
 
 function SessionPage() {
+  const t = useT();
   const { id } = Route.useParams();
   const navigate = useNavigate();
   const { data: sessions } = useSuspenseQuery(sessionsQuery);
@@ -41,7 +43,7 @@ function SessionPage() {
   return (
     <div className="space-y-5">
       <Link to="/progress" className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
-        <ArrowLeft className="size-4" /> Back to Progress
+        <ArrowLeft className="size-4" /> {t("Back to Progress")}
       </Link>
       <SessionEditor
         key={session.id}

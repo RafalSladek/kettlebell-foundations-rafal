@@ -19,13 +19,14 @@ import {
   todayStr,
 } from "@/lib/diary";
 import { createDraft, sessionsQuery, settingsQuery, upsertInList } from "@/lib/diary-queries";
+import { t as translateNow, useT } from "@/lib/i18n";
 import { EQUIPMENT, EXERCISES, INITIAL_SETS, WEEKLY_GOAL, WORKOUTS, targetLabel, type WorkoutType } from "@/lib/program";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_authenticated/training")({
   head: () => ({
     meta: [
-      { title: "Training — Kettlebell Foundations" },
+      { title: `${translateNow("Training")} — Kettlebell Foundations` },
       { name: "description", content: "Log today's kettlebell workout set by set." },
       { property: "og:title", content: "Training — Kettlebell Foundations" },
       { property: "og:description", content: "Log today's kettlebell workout set by set." },
@@ -46,6 +47,7 @@ export const Route = createFileRoute("/_authenticated/training")({
 });
 
 function TrainingPage() {
+  const t = useT();
   const queryClient = useQueryClient();
   const { data: sessions } = useSuspenseQuery(sessionsQuery);
   const { data: settings } = useSuspenseQuery(settingsQuery);
@@ -65,7 +67,7 @@ function TrainingPage() {
 
   async function start() {
     if (!isDateStr(date)) {
-      toast.error("Pick a valid date.");
+      toast.error(t("Pick a valid date."));
       return;
     }
     setStarting(true);
@@ -74,7 +76,7 @@ function TrainingPage() {
       queryClient.setQueryData(sessionsQuery.queryKey, (list) => upsertInList(list, created));
       setChoice(null);
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Couldn't start the workout. Try again.");
+      toast.error(error instanceof Error ? error.message : t("Couldn't start the workout. Try again."));
       void queryClient.invalidateQueries({ queryKey: sessionsQuery.queryKey });
     } finally {
       setStarting(false);
@@ -84,19 +86,20 @@ function TrainingPage() {
   return (
     <div className="space-y-6">
       <header>
-        <h1 className="text-2xl font-bold sm:text-3xl">Training</h1>
+        <h1 className="text-2xl font-bold sm:text-3xl">{t("Training")}</h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          {stats.weekSessions} of {WEEKLY_GOAL} sessions this week
-          {last ? ` · last: ${WORKOUTS[last.workoutType].name}, ${formatDate(last.date, "EEE d MMM")}` : " · no workouts logged yet"}
+          {t("{done} of {goal} sessions this week", { done: stats.weekSessions, goal: WEEKLY_GOAL })}
+          {" · "}
+          {last ? t("last: {workout}, {date}", { workout: t(WORKOUTS[last.workoutType].name), date: formatDate(last.date, "EEE d MMM") }) : t("no workouts logged yet")}
         </p>
       </header>
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         <section className="rounded-xl border bg-card p-5 sm:p-6" aria-labelledby="next-heading">
           <h2 id="next-heading" className="text-lg font-bold">
-            Next workout
+            {t("Next workout")}
           </h2>
-          <div className="mt-4 grid grid-cols-2 gap-3" role="radiogroup" aria-label="Workout">
+          <div className="mt-4 grid grid-cols-2 gap-3" role="radiogroup" aria-label={t("Workout")}>
             {(["A", "B"] as const).map((option) => (
               <button
                 key={option}
@@ -109,8 +112,8 @@ function TrainingPage() {
                   type === option ? "border-primary bg-primary/10" : "hover:bg-accent",
                 )}
               >
-                <span className="block font-display text-lg font-bold">{WORKOUTS[option].name}</span>
-                <span className="block text-sm text-muted-foreground">{option === suggested ? "Suggested next" : "Alternate"}</span>
+                <span className="block font-display text-lg font-bold">{t(WORKOUTS[option].name)}</span>
+                <span className="block text-sm text-muted-foreground">{option === suggested ? t("Suggested next") : t("Alternate")}</span>
               </button>
             ))}
           </div>
@@ -121,7 +124,7 @@ function TrainingPage() {
               if (!def) return null;
               return (
                 <li key={key} className="flex items-baseline justify-between gap-4 py-3">
-                  <span className="min-w-0 text-sm font-medium">{def.name}</span>
+                  <span className="min-w-0 text-sm font-medium">{t(def.name)}</span>
                   <span className="shrink-0 text-sm tabular-nums text-muted-foreground">
                     {INITIAL_SETS} × {targetLabel(def)}
                   </span>
@@ -132,11 +135,11 @@ function TrainingPage() {
 
           <div className="mt-5 flex flex-col gap-4 sm:flex-row sm:items-end">
             <div className="space-y-2 sm:w-48">
-              <Label htmlFor="start-date">Date</Label>
+              <Label htmlFor="start-date">{t("Date")}</Label>
               <Input id="start-date" type="date" className="h-11" value={date} onChange={(e) => setDate(e.target.value)} />
             </div>
             <Button className="h-12 px-8 text-base sm:ml-auto" disabled={starting} onClick={() => void start()}>
-              {starting ? "Starting…" : `Start ${WORKOUTS[type].name}`}
+              {starting ? t("Starting…") : t("Start {workout}", { workout: t(WORKOUTS[type].name) })}
             </Button>
           </div>
         </section>
@@ -144,45 +147,45 @@ function TrainingPage() {
         <div className="space-y-6">
           <section className="rounded-xl border bg-card p-5" aria-labelledby="plan-heading">
             <h2 id="plan-heading" className="text-lg font-bold">
-              How it works
+              {t("How it works")}
             </h2>
             <ul className="mt-3 space-y-2 text-sm text-muted-foreground">
-              <li>Alternate Workout A and B, about {WEEKLY_GOAL} sessions a week.</li>
-              <li>{INITIAL_SETS} sets per exercise to begin with; rest 60–120 seconds or longer.</li>
-              <li>Each workout opens with an 8-minute warm-up checklist.</li>
-              <li>Starting values repeat what you last completed. Loads never go up on their own.</li>
-              <li>Only sets you tick as completed are counted.</li>
+              <li>{t("Alternate Workout A and B, about {goal} sessions a week.", { goal: WEEKLY_GOAL })}</li>
+              <li>{t("{sets} sets per exercise to begin with; rest 60–120 seconds or longer.", { sets: INITIAL_SETS })}</li>
+              <li>{t("Each workout opens with an 8-minute warm-up checklist.")}</li>
+              <li>{t("Starting values repeat what you last completed. Loads never go up on their own.")}</li>
+              <li>{t("Only sets you tick as completed are counted.")}</li>
             </ul>
           </section>
 
           <section className="rounded-xl border bg-card p-5" aria-labelledby="equipment-heading">
             <h2 id="equipment-heading" className="text-lg font-bold">
-              Equipment
+              {t("Equipment")}
             </h2>
             <ul className="mt-3 space-y-1.5 text-sm">
               {EQUIPMENT.map((item) => (
                 <li key={item.weight}>{item.label}</li>
               ))}
               {settings.customWeights.map((weight) => (
-                <li key={weight}>{weight} kg · custom</li>
+                <li key={weight}>{t("{weight} kg · custom", { weight })}</li>
               ))}
             </ul>
             <p className="mt-3 text-sm text-muted-foreground">
-              Add another weight from any set's weight menu while logging.
+              {t("Add another weight from any set's weight menu while logging.")}
             </p>
           </section>
 
           {last && (
             <section className="rounded-xl border bg-card p-5" aria-labelledby="last-heading">
               <h2 id="last-heading" className="text-lg font-bold">
-                Last workout
+                {t("Last workout")}
               </h2>
               <p className="mt-2 text-sm text-muted-foreground">
-                {WORKOUTS[last.workoutType].name} on {formatDate(last.date)} · {sessionTotals(last.exercises).completedSets} completed sets
+                {t("{workout} on {date}", { workout: t(WORKOUTS[last.workoutType].name), date: formatDate(last.date) })} · {t("{n} completed sets", { n: sessionTotals(last.exercises).completedSets })}
               </p>
               <Button asChild variant="outline" size="sm" className="mt-3">
                 <Link to="/session/$id" params={{ id: last.id }}>
-                  View or edit
+                  {t("View or edit")}
                 </Link>
               </Button>
             </section>

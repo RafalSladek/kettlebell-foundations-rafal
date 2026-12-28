@@ -1,5 +1,8 @@
 // Diary rules: what counts, what is suggested, and what an import file may contain.
 import { format, parseISO, startOfWeek, subWeeks, isValid } from "date-fns";
+import { de, enUS, pl } from "date-fns/locale";
+
+import { getLang, t } from "@/lib/i18n";
 import { z } from "zod";
 
 import {
@@ -51,7 +54,8 @@ export function isDateStr(value: string): boolean {
 
 export function formatDate(date: string, pattern = "EEE d MMM yyyy"): string {
   const parsed = parseISO(date);
-  return isValid(parsed) ? format(parsed, pattern) : date;
+  const locale = { en: enUS, de, pl }[getLang()];
+  return isValid(parsed) ? format(parsed, pattern, { locale }) : date;
 }
 
 export function weekStartOf(date: string): string {
@@ -271,12 +275,12 @@ export type ImportResult =
 
 /** Validates an import file. Only completed sessions are importable; drafts are left out. */
 export function parseImport(text: string): ImportResult {
-  if (text.length > MAX_IMPORT_BYTES) return { ok: false, error: "The file is too large (5 MB maximum)." };
+  if (text.length > MAX_IMPORT_BYTES) return { ok: false, error: t("The file is too large (5 MB maximum).") };
   let raw: unknown;
   try {
     raw = JSON.parse(text);
   } catch {
-    return { ok: false, error: "This file is not valid JSON." };
+    return { ok: false, error: t("This file is not valid JSON.") };
   }
   const parsed = importFileSchema.safeParse(raw);
   if (!parsed.success) {
@@ -284,7 +288,9 @@ export function parseImport(text: string): ImportResult {
     const where = issue && issue.path.length > 0 ? ` (${issue.path.join(".")})` : "";
     return {
       ok: false,
-      error: `This is not a valid Kettlebell Foundations export${where}${issue ? `: ${issue.message}` : ""}.`,
+      error: t("This is not a valid Kettlebell Foundations export{detail}.", {
+        detail: `${where}${issue ? `: ${issue.message}` : ""}`,
+      }),
     };
   }
   const completed = parsed.data.sessions

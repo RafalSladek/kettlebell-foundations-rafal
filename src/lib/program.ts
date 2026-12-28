@@ -1,5 +1,7 @@
 // Static training content: exercises, workouts, warm-up and roadmap. No user data lives here.
 
+import { getLang, translate } from "@/lib/i18n";
+
 export type WorkoutType = "A" | "B";
 export type Unit = "reps" | "seconds";
 
@@ -171,18 +173,19 @@ export const EXERCISES: Record<string, ExerciseDef> = {
 };
 
 export function exerciseName(key: string): string {
-  return EXERCISES[key]?.name ?? key;
+  return translate(getLang(), EXERCISES[key]?.name ?? key);
 }
 
 export function unitLabel(def: ExerciseDef | undefined, short = false): string {
-  if (!def) return "Reps";
+  if (!def) return translate(getLang(), "Reps");
   const base = def.unit === "seconds" ? (short ? "Sec" : "Seconds") : "Reps";
-  return def.perSide ? `${base}/side` : base;
+  return translate(getLang(), def.perSide ? `${base}/side` : base);
 }
 
 export function targetLabel(def: ExerciseDef): string {
-  const amount = def.unit === "seconds" ? `${def.defaultValue} seconds` : `${def.defaultValue} reps`;
-  return def.perSide ? `${amount} per side` : amount;
+  const unit = def.unit === "seconds" ? "{n} seconds" : "{n} reps";
+  const amount = translate(getLang(), unit, { n: def.defaultValue });
+  return def.perSide ? translate(getLang(), "{amount} per side", { amount }) : amount;
 }
 
 export const INITIAL_SETS = 2;
@@ -206,7 +209,7 @@ export const EQUIPMENT: { weight: number; label: string }[] = [
 ];
 
 export function weightLabel(weight: number): string {
-  return weight === 0 ? "Bodyweight" : `${weight} kg`;
+  return weight === 0 ? translate(getLang(), "Bodyweight") : `${weight} kg`;
 }
 
 /** A YouTube video; start and end are seconds, used to play only the relevant part. */
@@ -214,6 +217,8 @@ export type Video = {
   videoId: string;
   channel: string;
   title: string;
+  /** Spoken language, shown after the title when it isn't English. */
+  spoken?: "de";
   start?: number;
   end?: number;
   /** Own preview picture, for clips cut from one longer video that share a YouTube thumbnail. */
@@ -231,7 +236,8 @@ export const VIDEOS: Record<string, Video> = {
   deadlift: {
     videoId: "SYeriR0tzbM",
     channel: "Sebastian Müller",
-    title: "Kreuzheben (German)",
+    title: "Kreuzheben",
+    spoken: "de",
     start: 77,
     end: 158,
     still: "/stills/deadlift.jpg",
@@ -239,7 +245,8 @@ export const VIDEOS: Record<string, Video> = {
   "goblet-squat": {
     videoId: "SYeriR0tzbM",
     channel: "Sebastian Müller",
-    title: "Goblet Squat (German)",
+    title: "Goblet Squat",
+    spoken: "de",
     start: 531,
     end: 583,
     still: "/stills/goblet-squat.jpg",
@@ -247,7 +254,8 @@ export const VIDEOS: Record<string, Video> = {
   "supported-row": {
     videoId: "SYeriR0tzbM",
     channel: "Sebastian Müller",
-    title: "Rudern (German)",
+    title: "Rudern",
+    spoken: "de",
     start: 594,
     end: 660,
     still: "/stills/supported-row.jpg",
@@ -255,7 +263,8 @@ export const VIDEOS: Record<string, Video> = {
   "suitcase-carry": {
     videoId: "SYeriR0tzbM",
     channel: "Sebastian Müller",
-    title: "Koffertragen (German)",
+    title: "Koffertragen",
+    spoken: "de",
     start: 676,
     end: 712,
     still: "/stills/suitcase-carry.jpg",
@@ -264,7 +273,8 @@ export const VIDEOS: Record<string, Video> = {
   swing: {
     videoId: "SYeriR0tzbM",
     channel: "Sebastian Müller",
-    title: "Swing (German)",
+    title: "Swing",
+    spoken: "de",
     start: 159,
     end: 305,
     still: "/stills/swing.jpg",
@@ -272,7 +282,8 @@ export const VIDEOS: Record<string, Video> = {
   "bw-hip-hinge": {
     videoId: "SYeriR0tzbM",
     channel: "Sebastian Müller",
-    title: "Hip Hinge ohne Gewicht (German)",
+    title: "Hip Hinge ohne Gewicht",
+    spoken: "de",
     start: 43,
     end: 78,
     still: "/stills/bw-hip-hinge.jpg",
@@ -299,7 +310,8 @@ export const VIDEOS: Record<string, Video> = {
   "suitcase-hold": {
     videoId: "SYeriR0tzbM",
     channel: "Sebastian Müller",
-    title: "Koffertragen und Halten (German)",
+    title: "Koffertragen und Halten",
+    spoken: "de",
     start: 676,
     end: 712,
     still: "/stills/suitcase-hold.jpg",

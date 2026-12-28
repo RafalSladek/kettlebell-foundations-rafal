@@ -39,4 +39,5 @@ TanStack Start (SPA mode, static output) + React Query + Supabase, originally bu
 - **Exercise keys in `src/lib/program.ts` are stored data.** `rowToSession` validates a row's whole `exercises` array and falls back to `[]` if any entry fails. Renaming or removing a key, or tightening the zod schemas in `diary.ts`, makes old workouts look empty, lets the next save overwrite them with nothing, and makes old export files fail to import.
 - **Schema lives in `supabase/migrations/`.** `src/integrations/supabase/types.ts` mirrors the schema; regenerate it with `npx supabase gen types` rather than editing it.
 - **Strict TypeScript.** `exactOptionalPropertyTypes`, `noUncheckedIndexedAccess` and `noPropertyAccessFromIndexSignature` are on (hence `process.env["NAME"]`).
+- **Three languages.** Screens translate with `useT()`, keyed by the English text; every new string needs German and Polish in `src/lib/translations.ts`.
 - **Product rules.** Only completed sets count; suggested loads repeat the last completed ones and never increase on their own; no seeded or invented history; swings stay opt-in behind `swing_ready`; no heavy overhead pressing in the beginner plan.

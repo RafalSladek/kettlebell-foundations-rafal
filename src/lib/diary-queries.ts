@@ -3,6 +3,7 @@
 import { queryOptions } from "@tanstack/react-query";
 
 import { supabase } from "@/integrations/supabase/client";
+import { t } from "@/lib/i18n";
 import type { Json, Tables } from "@/integrations/supabase/types";
 
 import { exercisesSchema, type ExerciseEntry, type ImportSession, type Session, type SessionStatus } from "./diary";
@@ -119,7 +120,7 @@ export async function createDraft(input: {
     .single();
   if (error) {
     if (error.code === "23505") {
-      throw new Error("A workout is already in progress, possibly on another device. Reload to continue it.");
+      throw new Error(t("A workout is already in progress, possibly on another device. Reload to continue it."));
     }
     throw new Error(error.message);
   }
@@ -150,7 +151,7 @@ export async function saveSession(id: string, patch: SessionPatch): Promise<Sess
     .select()
     .maybeSingle();
   if (error) throw new Error(error.message);
-  if (!data) throw new Error("This workout no longer exists. It may have been deleted on another device.");
+  if (!data) throw new Error(t("This workout no longer exists. It may have been deleted on another device."));
   return rowToSession(data);
 }
 

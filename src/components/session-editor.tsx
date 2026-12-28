@@ -59,6 +59,7 @@ import {
   upsertInList,
   type Settings,
 } from "@/lib/diary-queries";
+import { useT } from "@/lib/i18n";
 import {
   EQUIPMENT,
   EXERCISES,
@@ -98,19 +99,20 @@ function parseDuration(text: string): number | null {
 }
 
 function SaveStatus({ state, isDraft, onRetry }: { state: SaveState; isDraft: boolean; onRetry: () => void }) {
+  const t = useT();
   if (state === "saving") {
     return (
       <span className="inline-flex items-center gap-1.5 text-sm text-muted-foreground" role="status">
-        <Loader2 className="size-4 animate-spin" /> Saving…
+        <Loader2 className="size-4 animate-spin" /> {t("Saving…")}
       </span>
     );
   }
   if (state === "error") {
     return (
       <span className="inline-flex items-center gap-2 text-sm text-destructive" role="alert">
-        <CloudOff className="size-4" /> Not saved
+        <CloudOff className="size-4" /> {t("Not saved")}
         <Button type="button" size="sm" variant="outline" onClick={onRetry}>
-          Retry
+          {t("Retry")}
         </Button>
       </span>
     );
@@ -118,13 +120,13 @@ function SaveStatus({ state, isDraft, onRetry }: { state: SaveState; isDraft: bo
   if (state === "dirty") {
     return (
       <span className="text-sm text-warning" role="status">
-        {isDraft ? "Unsaved changes…" : "Unsaved changes"}
+        {isDraft ? t("Unsaved changes…") : t("Unsaved changes")}
       </span>
     );
   }
   return (
     <span className="inline-flex items-center gap-1.5 text-sm text-muted-foreground" role="status">
-      <Check className="size-4 text-primary" /> Saved to cloud
+      <Check className="size-4 text-primary" /> {t("Saved to cloud")}
     </span>
   );
 }
@@ -140,6 +142,7 @@ export function SessionEditor({
   settings: Settings;
   onDeleted?: () => void;
 }) {
+  const t = useT();
   const queryClient = useQueryClient();
   const isDraft = session.status === "draft";
   const [form, setForm] = useState<FormState>(() => fromSession(session));
@@ -227,7 +230,7 @@ export function SessionEditor({
     const set = form.exercises[exercise]?.sets[setIndex];
     if (!set) return;
     if (checked && (set.value === null || set.value <= 0)) {
-      toast.error("Enter what you actually did before marking the set completed.");
+      toast.error(t("Enter what you actually did before marking the set completed."));
       return;
     }
     updateSet(exercise, setIndex, { completed: checked });
@@ -254,7 +257,7 @@ export function SessionEditor({
   async function addCustomWeight() {
     const weight = Math.round(Number(customValue) * 2) / 2;
     if (!Number.isFinite(weight) || weight <= 0 || weight > 200) {
-      toast.error("Enter a weight between 0.5 and 200 kg.");
+      toast.error(t("Enter a weight between 0.5 and 200 kg."));
       return;
     }
     const target = customTarget;
@@ -269,7 +272,7 @@ export function SessionEditor({
       setCustomTarget(null);
       setCustomValue("");
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Couldn't save the custom weight.");
+      toast.error(error instanceof Error ? error.message : t("Couldn't save the custom weight."));
     }
   }
 
@@ -291,9 +294,9 @@ export function SessionEditor({
       await persist("completed", final);
       setFinishOpen(false);
       setRestStart(null);
-      toast.success(`Workout saved: ${totals.completedSets} completed ${totals.completedSets === 1 ? "set" : "sets"}.`);
+      toast.success(t("Workout saved. Completed sets: {n}.", { n: totals.completedSets }));
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Couldn't save the workout. Try again.");
+      toast.error(error instanceof Error ? error.message : t("Couldn't save the workout. Try again."));
     } finally {
       setBusy(false);
     }
@@ -303,9 +306,9 @@ export function SessionEditor({
     setBusy(true);
     try {
       await persist("completed");
-      toast.success("Changes saved.");
+      toast.success(t("Changes saved."));
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Couldn't save your changes. Try again.");
+      toast.error(error instanceof Error ? error.message : t("Couldn't save your changes. Try again."));
     } finally {
       setBusy(false);
     }
@@ -320,10 +323,10 @@ export function SessionEditor({
       setSaveState("saved");
       queryClient.setQueryData(sessionsQuery.queryKey, (list) => (list ?? []).filter((s) => s.id !== session.id));
       setDeleteOpen(false);
-      toast.success(isDraft ? "Draft discarded." : "Workout deleted.");
+      toast.success(isDraft ? t("Draft discarded.") : t("Workout deleted."));
       onDeleted?.();
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Couldn't delete. Try again.");
+      toast.error(error instanceof Error ? error.message : t("Couldn't delete. Try again."));
     } finally {
       setBusy(false);
     }
@@ -336,27 +339,27 @@ export function SessionEditor({
       <header className="space-y-4">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <p className="text-sm text-muted-foreground">{isDraft ? "In progress" : `Saved workout · ${formatDate(session.date)}`}</p>
-            <h1 className="text-2xl font-bold sm:text-3xl">{WORKOUTS[session.workoutType].name}</h1>
+            <p className="text-sm text-muted-foreground">{isDraft ? t("In progress") : t("Saved workout · {date}", { date: formatDate(session.date) })}</p>
+            <h1 className="text-2xl font-bold sm:text-3xl">{t(WORKOUTS[session.workoutType].name)}</h1>
           </div>
           <SaveStatus state={saveState} isDraft={isDraft} onRetry={() => void persist(session.status).catch(() => undefined)} />
         </div>
 
         <div className="rounded-xl border bg-card p-5">
           <div className="flex items-baseline justify-between gap-3">
-            <p className="text-sm font-medium">Sets completed</p>
+            <p className="text-sm font-medium">{t("Sets completed")}</p>
             <p className="font-display text-xl font-bold tabular-nums">
-              {totals.completedSets} <span className="text-sm font-medium text-muted-foreground">of {totals.plannedSets}</span>
+              {totals.completedSets} <span className="text-sm font-medium text-muted-foreground">{t("of {n}", { n: totals.plannedSets })}</span>
             </p>
           </div>
           <Progress className="mt-3 h-2" value={totals.plannedSets === 0 ? 0 : (totals.completedSets / totals.plannedSets) * 100} />
           <div className="mt-5 grid grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label htmlFor="session-date">Date</Label>
+              <Label htmlFor="session-date">{t("Date")}</Label>
               <Input id="session-date" type="date" className="h-11" value={form.date} onChange={(e) => update((f) => ({ ...f, date: e.target.value }))} />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="session-duration">Duration (min)</Label>
+              <Label htmlFor="session-duration">{t("Duration (min)")}</Label>
               <Input id="session-duration" type="number" inputMode="numeric" min={0} max={1440} placeholder="—" className="h-11" value={form.duration} onChange={(e) => update((f) => ({ ...f, duration: e.target.value }))} />
             </div>
           </div>
@@ -374,8 +377,7 @@ export function SessionEditor({
       />
 
       <p className="text-sm text-muted-foreground">
-        Rest 60–120 seconds between sets, or longer if you need it. Starting values are what you completed
-        last time; change them to what you actually do today.
+        {t("Rest 60–120 seconds between sets, or longer if you need it. Starting values are what you completed last time; change them to what you actually do today.")}
       </p>
 
       {form.exercises.map((exercise, index) => {
@@ -391,36 +393,36 @@ export function SessionEditor({
                 <h2 className="text-lg font-bold">{exerciseName(exercise.key)}</h2>
                 {def && (
                   <p className="text-sm text-muted-foreground">
-                    Plan: {targetLabel(def)}
-                    {exercise.key !== exercise.plannedKey && ` · replaces ${exerciseName(exercise.plannedKey)}`}
+                    {t("Plan: {target}", { target: targetLabel(def) })}
+                    {exercise.key !== exercise.plannedKey && ` · ${t("replaces {name}", { name: exerciseName(exercise.plannedKey) })}`}
                   </p>
                 )}
                 {previous && !exercise.skipped && (
                   <p className="mt-1 text-sm text-muted-foreground">
-                    Last time ({formatDate(previous.date, "d MMM")}):{" "}
+                    {t("Last time ({date}):", { date: formatDate(previous.date, "d MMM") })}{" "}
                     {previous.sets.map((s) => `${weightLabel(s.weight)} × ${s.value ?? 0}`).join(", ")}
                   </p>
                 )}
               </div>
               <Button type="button" size="sm" variant={exercise.skipped ? "secondary" : "ghost"} className="shrink-0" onClick={() => updateExercise(index, (e) => ({ ...e, skipped: !e.skipped }))}>
-                {exercise.skipped ? "Undo skip" : "Skip"}
+                {exercise.skipped ? t("Undo skip") : t("Skip")}
               </Button>
             </div>
 
             {!exercise.skipped && <ExerciseVideo key={exercise.key} exerciseKey={exercise.key} video={VIDEOS[exercise.key]} name={exerciseName(exercise.key)} />}
 
             {exercise.skipped ? (
-              <p className="mt-3 text-sm text-muted-foreground">Skipped. Nothing from this exercise is counted.</p>
+              <p className="mt-3 text-sm text-muted-foreground">{t("Skipped. Nothing from this exercise is counted.")}</p>
             ) : (
               <>
                 <div className="mt-4 grid grid-cols-[1.75rem_minmax(0,1fr)_4.5rem_2.75rem_2.25rem] items-center gap-x-2 gap-y-2">
-                  <span className="text-xs text-muted-foreground">Set</span>
-                  <span className="text-xs text-muted-foreground">Weight</span>
+                  <span className="text-xs text-muted-foreground">{t("Set")}</span>
+                  <span className="text-xs text-muted-foreground">{t("Weight")}</span>
                   <span className="text-xs text-muted-foreground">{unitLabel(def, true)}</span>
-                  <span className="text-center text-xs text-muted-foreground">Done</span>
+                  <span className="text-center text-xs text-muted-foreground">{t("Done")}</span>
                   <span />
                   {exercise.sets.map((set, setIndex) => {
-                    const label = `${exerciseName(exercise.key)} set ${setIndex + 1}`;
+                    const label = t("{name} set {n}", { name: exerciseName(exercise.key), n: setIndex + 1 });
                     const choices = weights.includes(set.weight) || set.weight === 0 ? weights : [...weights, set.weight].sort((a, b) => a - b);
                     return (
                       <div key={setIndex} className="contents">
@@ -436,17 +438,17 @@ export function SessionEditor({
                             }
                           }}
                         >
-                          <SelectTrigger className="h-11" aria-label={`${label} weight`}>
+                          <SelectTrigger className="h-11" aria-label={t("{label} weight", { label })}>
                             <SelectValue />
                           </SelectTrigger>
                           <SelectContent>
-                            <SelectItem value="0">Bodyweight</SelectItem>
+                            <SelectItem value="0">{t("Bodyweight")}</SelectItem>
                             {choices.map((w) => (
                               <SelectItem key={w} value={String(w)}>
                                 {w} kg
                               </SelectItem>
                             ))}
-                            <SelectItem value="custom">Custom weight…</SelectItem>
+                            <SelectItem value="custom">{t("Custom weight…")}</SelectItem>
                           </SelectContent>
                         </Select>
                         <Input
@@ -455,7 +457,7 @@ export function SessionEditor({
                           min={0}
                           max={999}
                           className="h-11 px-2 text-center tabular-nums"
-                          aria-label={`${label} ${def?.unit === "seconds" ? "seconds" : "reps"}`}
+                          aria-label={def?.unit === "seconds" ? t("{label} seconds", { label }) : t("{label} reps", { label })}
                           value={set.value ?? ""}
                           onChange={(e) => {
                             const raw = e.target.value;
@@ -465,9 +467,9 @@ export function SessionEditor({
                           }}
                         />
                         <div className="flex justify-center">
-                          <Checkbox className="size-7" aria-label={`${label} completed`} checked={set.completed} onCheckedChange={(value) => toggleCompleted(index, setIndex, value === true)} />
+                          <Checkbox className="size-7" aria-label={t("{label} completed", { label })} checked={set.completed} onCheckedChange={(value) => toggleCompleted(index, setIndex, value === true)} />
                         </div>
-                        <Button type="button" variant="ghost" size="icon" aria-label={`Remove ${label}`} disabled={exercise.sets.length <= 1} onClick={() => updateExercise(index, (e) => ({ ...e, sets: e.sets.filter((_, i) => i !== setIndex) }))}>
+                        <Button type="button" variant="ghost" size="icon" aria-label={t("Remove {label}", { label })} disabled={exercise.sets.length <= 1} onClick={() => updateExercise(index, (e) => ({ ...e, sets: e.sets.filter((_, i) => i !== setIndex) }))}>
                           <Trash2 />
                         </Button>
                       </div>
@@ -477,19 +479,19 @@ export function SessionEditor({
 
                 <div className="mt-4 flex flex-wrap items-center gap-2">
                   <Button type="button" variant="outline" size="sm" className="h-9" onClick={() => addSet(index)} disabled={exercise.sets.length >= 10}>
-                    <Plus /> Add set
+                    <Plus /> {t("Add set")}
                   </Button>
                   {!isExtra && options.length > 1 && (
                     <Select value={exercise.key} onValueChange={(key) => replaceExercise(index, key)}>
-                      <SelectTrigger className="h-9 w-auto min-w-0 max-w-full gap-2" aria-label={`Replace ${exerciseName(exercise.plannedKey)}`}>
-                        <span className="text-muted-foreground">Replace:</span>
+                      <SelectTrigger className="h-9 w-auto min-w-0 max-w-full gap-2" aria-label={t("Replace {name}", { name: exerciseName(exercise.plannedKey) })}>
+                        <span className="shrink-0 text-muted-foreground">{t("Replace:")}</span>
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
                         {options.map((key) => (
                           <SelectItem key={key} value={key}>
                             {exerciseName(key)}
-                            {key === exercise.plannedKey ? " (planned)" : ""}
+                            {key === exercise.plannedKey ? ` ${t("(planned)")}` : ""}
                           </SelectItem>
                         ))}
                       </SelectContent>
@@ -497,7 +499,7 @@ export function SessionEditor({
                   )}
                   {isExtra && (
                     <Button type="button" variant="ghost" size="sm" className="h-9" onClick={() => update((f) => ({ ...f, exercises: f.exercises.filter((_, i) => i !== index) }))}>
-                      Remove swing practice
+                      {t("Remove swing practice")}
                     </Button>
                   )}
                 </div>
@@ -509,22 +511,22 @@ export function SessionEditor({
 
       {canAddSwing && (
         <Button type="button" variant="outline" onClick={() => update((f) => ({ ...f, exercises: [...f.exercises, buildExerciseEntry(history, "swing")] }))}>
-          <Plus /> Add optional swing practice
+          <Plus /> {t("Add optional swing practice")}
         </Button>
       )}
 
       <section className="rounded-xl border bg-card p-5">
         <Label htmlFor="session-notes" className="text-base font-semibold">
-          Notes
+          {t("Notes")}
         </Label>
-        <Textarea id="session-notes" className="mt-3 min-h-24" maxLength={4000} placeholder="How it felt, anything to adjust next time" value={form.notes} onChange={(e) => update((f) => ({ ...f, notes: e.target.value }))} />
+        <Textarea id="session-notes" className="mt-3 min-h-24" maxLength={4000} placeholder={t("How it felt, anything to adjust next time")} value={form.notes} onChange={(e) => update((f) => ({ ...f, notes: e.target.value }))} />
       </section>
 
       <p className="flex items-start gap-2 text-sm text-muted-foreground">
         <AlertTriangle className="mt-0.5 size-4 shrink-0 text-warning" />
-        Stop any movement that hurts and switch to a bodyweight or light band alternative. Technique help is in{" "}
+        {t("Stop any movement that hurts and switch to a bodyweight or light band alternative. Technique help is in")}{" "}
         <Link to="/exercises" className="text-foreground underline underline-offset-4">
-          Exercises
+          {t("Exercises")}
         </Link>
         .
       </p>
@@ -532,15 +534,15 @@ export function SessionEditor({
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
         {isDraft ? (
           <Button type="button" className="h-12 px-8 text-base sm:order-2 sm:ml-auto" onClick={openFinish}>
-            Finish workout
+            {t("Finish workout")}
           </Button>
         ) : (
           <Button type="button" className="h-12 px-8 text-base sm:order-2 sm:ml-auto" disabled={busy || saveState === "saved"} onClick={() => void saveChanges()}>
-            {saveState === "saved" ? "No changes to save" : "Save changes"}
+            {saveState === "saved" ? t("No changes to save") : t("Save changes")}
           </Button>
         )}
         <Button type="button" variant="ghost" className="h-12 text-destructive hover:text-destructive" onClick={() => setDeleteOpen(true)}>
-          <Trash2 /> {isDraft ? "Discard draft" : "Delete workout"}
+          <Trash2 /> {isDraft ? t("Discard draft") : t("Delete workout")}
         </Button>
       </div>
 
@@ -549,26 +551,26 @@ export function SessionEditor({
       <Dialog open={finishOpen} onOpenChange={setFinishOpen}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Finish this workout?</DialogTitle>
+            <DialogTitle>{t("Finish this workout?")}</DialogTitle>
             <DialogDescription>
               {totals.completedSets === 0
-                ? "No sets are marked completed yet. Mark at least one set you actually did, or discard the draft."
-                : `${totals.completedSets} of ${totals.plannedSets} sets are marked completed. Only completed sets count; partial workouts are fine.`}
+                ? t("No sets are marked completed yet. Mark at least one set you actually did, or discard the draft.")
+                : t("Sets marked completed: {done} of {planned}. Only completed sets count; partial workouts are fine.", { done: totals.completedSets, planned: totals.plannedSets })}
             </DialogDescription>
           </DialogHeader>
           {totals.completedSets > 0 && (
             <div className="space-y-2">
-              <Label htmlFor="finish-duration">Duration (minutes)</Label>
+              <Label htmlFor="finish-duration">{t("Duration (minutes)")}</Label>
               <Input id="finish-duration" type="number" inputMode="numeric" min={0} max={1440} className="h-11" value={finishDuration} onChange={(e) => setFinishDuration(e.target.value)} />
-              <p className="text-xs text-muted-foreground">Pre-filled from when you started. Correct it or leave it empty.</p>
+              <p className="text-xs text-muted-foreground">{t("Pre-filled from when you started. Correct it or leave it empty.")}</p>
             </div>
           )}
           <DialogFooter>
             <Button type="button" variant="ghost" onClick={() => setFinishOpen(false)}>
-              Keep going
+              {t("Keep going")}
             </Button>
             <Button type="button" disabled={busy || totals.completedSets === 0} onClick={() => void finish()}>
-              {busy ? "Saving…" : "Save workout"}
+              {busy ? t("Saving…") : t("Save workout")}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -577,19 +579,19 @@ export function SessionEditor({
       <Dialog open={customTarget !== null} onOpenChange={(open) => !open && setCustomTarget(null)}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Custom weight</DialogTitle>
-            <DialogDescription>It's saved to your weight list for next time.</DialogDescription>
+            <DialogTitle>{t("Custom weight")}</DialogTitle>
+            <DialogDescription>{t("It's saved to your weight list for next time.")}</DialogDescription>
           </DialogHeader>
           <div className="space-y-2">
-            <Label htmlFor="custom-weight">Weight in kg</Label>
+            <Label htmlFor="custom-weight">{t("Weight in kg")}</Label>
             <Input id="custom-weight" type="number" inputMode="decimal" step={0.5} min={0.5} max={200} className="h-11" value={customValue} onChange={(e) => setCustomValue(e.target.value)} />
           </div>
           <DialogFooter>
             <Button type="button" variant="ghost" onClick={() => setCustomTarget(null)}>
-              Cancel
+              {t("Cancel")}
             </Button>
             <Button type="button" onClick={() => void addCustomWeight()}>
-              Use this weight
+              {t("Use this weight")}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -598,15 +600,15 @@ export function SessionEditor({
       <AlertDialog open={deleteOpen} onOpenChange={setDeleteOpen}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>{isDraft ? "Discard this draft?" : "Delete this workout?"}</AlertDialogTitle>
+            <AlertDialogTitle>{isDraft ? t("Discard this draft?") : t("Delete this workout?")}</AlertDialogTitle>
             <AlertDialogDescription>
               {isDraft
-                ? "Everything logged in this unfinished workout will be removed. This can't be undone."
-                : `The workout from ${formatDate(session.date)} and all its sets will be removed from your history. This can't be undone.`}
+                ? t("Everything logged in this unfinished workout will be removed. This can't be undone.")
+                : t("The workout from {date} and all its sets will be removed from your history. This can't be undone.", { date: formatDate(session.date) })}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogCancel>{t("Cancel")}</AlertDialogCancel>
             <AlertDialogAction
               className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
               disabled={busy}
@@ -615,7 +617,7 @@ export function SessionEditor({
                 void remove();
               }}
             >
-              {isDraft ? "Discard draft" : "Delete workout"}
+              {isDraft ? t("Discard draft") : t("Delete workout")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

@@ -11,6 +11,7 @@ import {
 import { BarChart3, BookOpen, Dumbbell, LogOut, UserRound } from "lucide-react";
 
 import { BrandMark } from "@/components/brand";
+import { LanguageSwitcher } from "@/components/language-switcher";
 import { RoutePending } from "@/components/route-states";
 import { Button } from "@/components/ui/button";
 import {
@@ -21,6 +22,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { t as translateNow, useT } from "@/lib/i18n";
 import { supabase } from "@/integrations/supabase/client";
 
 // Everything under this layout needs a signed-in user. The session lives in the browser, so the
@@ -31,7 +33,7 @@ export const Route = createFileRoute("/_authenticated")({
     const { data, error } = await supabase.auth.getUser();
     if (data.user) return { user: { id: data.user.id, email: data.user.email ?? "" } };
     if (error && error.name === "AuthRetryableFetchError") {
-      throw new Error("Couldn't reach the server to verify your session.");
+      throw new Error(translateNow("Couldn't reach the server to verify your session."));
     }
     throw redirect({ to: "/auth" });
   },
@@ -42,22 +44,24 @@ export const Route = createFileRoute("/_authenticated")({
 });
 
 function SessionPending() {
+  const t = useT();
   return (
     <div className="min-h-screen bg-background">
-      <RoutePending label="Checking your session…" />
+      <RoutePending label={t("Checking your session…")} />
     </div>
   );
 }
 
 function SessionError({ error, reset }: ErrorComponentProps) {
+  const t = useT();
   const router = useRouter();
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-5">
       <div className="max-w-sm text-center">
-        <h1 className="text-xl font-bold">Couldn't verify your session</h1>
+        <h1 className="text-xl font-bold">{t("Couldn't verify your session")}</h1>
         <p className="mt-2 text-sm text-muted-foreground">
-          {error instanceof Error ? error.message : "Something went wrong."} Your diary is safe;
-          check your connection and try again.
+          {error instanceof Error ? error.message : t("Something went wrong.")}{" "}
+          {t("Your diary is safe; check your connection and try again.")}
         </p>
         <Button
           className="mt-6"
@@ -66,7 +70,7 @@ function SessionError({ error, reset }: ErrorComponentProps) {
             reset();
           }}
         >
-          Try again
+          {t("Try again")}
         </Button>
       </div>
     </div>
@@ -80,6 +84,7 @@ const NAV = [
 ] as const;
 
 function AppShell() {
+  const t = useT();
   const { user } = Route.useRouteContext();
   const queryClient = useQueryClient();
   const navigate = useNavigate();
@@ -99,7 +104,7 @@ function AppShell() {
             <BrandMark className="size-7 shrink-0" />
             <span className="truncate font-display text-base font-bold">Kettlebell Foundations</span>
           </Link>
-          <nav className="hidden items-center gap-1 md:flex" aria-label="Main">
+          <nav className="hidden items-center gap-1 md:flex" aria-label={t("Main")}>
             {NAV.map((item) => (
               <Link
                 key={item.to}
@@ -107,26 +112,27 @@ function AppShell() {
                 className="rounded-md px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
                 activeProps={{ className: "bg-secondary text-foreground" }}
               >
-                {item.label}
+                {t(item.label)}
               </Link>
             ))}
           </nav>
-          <div className="ml-auto">
+          <div className="ml-auto flex items-center gap-1">
+            <LanguageSwitcher />
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button variant="ghost" size="icon" aria-label="Account">
+                <Button variant="ghost" size="icon" aria-label={t("Account")}>
                   <UserRound />
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-64">
                 <DropdownMenuLabel className="font-normal">
-                  <span className="block text-xs text-muted-foreground">Signed in as</span>
+                  <span className="block text-xs text-muted-foreground">{t("Signed in as")}</span>
                   <span className="block truncate text-sm">{user.email}</span>
                 </DropdownMenuLabel>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem onSelect={() => void signOut()}>
                   <LogOut />
-                  Sign out
+                  {t("Sign out")}
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
@@ -139,7 +145,7 @@ function AppShell() {
       </main>
 
       <nav
-        aria-label="Main"
+        aria-label={t("Main")}
         className="fixed inset-x-0 bottom-0 z-30 border-t bg-background/95 backdrop-blur md:hidden"
       >
         <div className="mx-auto grid max-w-md grid-cols-3 pb-[env(safe-area-inset-bottom)]">
@@ -151,7 +157,7 @@ function AppShell() {
               activeProps={{ className: "text-primary" }}
             >
               <item.icon className="size-5" />
-              {item.label}
+              {t(item.label)}
             </Link>
           ))}
         </div>

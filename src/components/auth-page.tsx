@@ -2,11 +2,14 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 
 import { BrandMark } from "@/components/brand";
+import { LanguageSwitcher } from "@/components/language-switcher";
 import { RoutePending } from "@/components/route-states";
 import { Button } from "@/components/ui/button";
+import { useT } from "@/lib/i18n";
 import { supabase } from "@/integrations/supabase/client";
 
 export function AuthPage() {
+  const t = useT();
   const navigate = useNavigate();
   const [checking, setChecking] = useState(true);
   const [busy, setBusy] = useState(false);
@@ -28,12 +31,13 @@ export function AuthPage() {
       })
       .catch(() => {
         if (!active) return;
-        setError("Couldn't check your session. Check your connection and try again.");
+        setError(t("Couldn't check your session. Check your connection and try again."));
         setChecking(false);
       });
     return () => {
       active = false;
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- check once, not on every language switch
   }, [navigate]);
 
   async function signInWithGoogle() {
@@ -53,7 +57,7 @@ export function AuthPage() {
   if (checking) {
     return (
       <div className="min-h-screen bg-background">
-        <RoutePending label="Checking your session…" />
+        <RoutePending label={t("Checking your session…")} />
       </div>
     );
   }
@@ -65,12 +69,12 @@ export function AuthPage() {
           <BrandMark className="size-10" />
           <div>
             <p className="font-display text-lg font-bold leading-tight">Kettlebell Foundations</p>
-            <p className="text-sm text-muted-foreground">Your private training diary</p>
+            <p className="text-sm text-muted-foreground">{t("Your private training diary")}</p>
           </div>
         </div>
 
         <div className="rounded-xl border bg-card p-6">
-          <h1 className="text-xl font-bold">Sign in</h1>
+          <h1 className="text-xl font-bold">{t("Sign in")}</h1>
           {error && (
             <p
               role="alert"
@@ -85,8 +89,11 @@ export function AuthPage() {
             disabled={busy}
             onClick={() => void signInWithGoogle()}
           >
-            {busy ? "Please wait…" : "Continue with Google"}
+            {busy ? t("Please wait…") : t("Continue with Google")}
           </Button>
+        </div>
+        <div className="mt-4 flex justify-center">
+          <LanguageSwitcher />
         </div>
       </div>
     </main>

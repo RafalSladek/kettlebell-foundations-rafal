@@ -22,6 +22,7 @@ import {
   weeklySeries,
 } from "@/lib/diary";
 import { sessionsQuery } from "@/lib/diary-queries";
+import { t as translateNow, useT } from "@/lib/i18n";
 import {
   EXERCISES,
   ROADMAP,
@@ -48,7 +49,7 @@ export const Route = createFileRoute("/_authenticated/progress")({
   },
   head: () => ({
     meta: [
-      { title: "Progress — Kettlebell Foundations" },
+      { title: `${translateNow("Progress")} — Kettlebell Foundations` },
       { name: "description", content: "Your logged sessions, sets and load progression over time." },
       { property: "og:title", content: "Progress — Kettlebell Foundations" },
       { property: "og:description", content: "Your logged sessions, sets and load progression over time." },
@@ -63,8 +64,6 @@ export const Route = createFileRoute("/_authenticated/progress")({
   component: ProgressPage,
 });
 
-const weekConfig = { sessions: { label: "Sessions", color: "var(--chart-1)" } } satisfies ChartConfig;
-const loadConfig = { bestWeight: { label: "Best load (kg)", color: "var(--chart-1)" } } satisfies ChartConfig;
 const BASELINE = ["deadlift", "goblet-squat", "reverse-lunge", "supported-row", "suitcase-carry"];
 
 function Stat({ label, value, hint }: { label: string; value: string; hint?: string }) {
@@ -78,9 +77,13 @@ function Stat({ label, value, hint }: { label: string; value: string; hint?: str
 }
 
 function ProgressPage() {
+  const t = useT();
   const search = Route.useSearch();
   const navigate = Route.useNavigate();
   const { data: sessions } = useSuspenseQuery(sessionsQuery);
+
+  const weekConfig = { sessions: { label: t("Sessions"), color: "var(--chart-1)" } } satisfies ChartConfig;
+  const loadConfig = { bestWeight: { label: t("Best load (kg)"), color: "var(--chart-1)" } } satisfies ChartConfig;
 
   const today = todayStr();
   const stats = computeStats(sessions, today);
@@ -104,26 +107,26 @@ function ProgressPage() {
   return (
     <div className="space-y-6">
       <header>
-        <h1 className="text-2xl font-bold sm:text-3xl">Progress</h1>
-        <p className="mt-1 text-sm text-muted-foreground">Built only from sets you marked as completed.</p>
+        <h1 className="text-2xl font-bold sm:text-3xl">{t("Progress")}</h1>
+        <p className="mt-1 text-sm text-muted-foreground">{t("Built only from sets you marked as completed.")}</p>
       </header>
 
-      <section aria-label="Totals" className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-5">
-        <Stat label="This week" value={`${stats.weekSessions} / ${WEEKLY_GOAL}`} hint="sessions, goal 2" />
-        <Stat label="Total sessions" value={String(stats.sessions)} />
-        <Stat label="Completed sets" value={String(stats.sets)} />
-        <Stat label="Reps" value={String(stats.reps)} hint={stats.seconds > 0 ? `plus ${stats.seconds} s of carries/holds` : "per-side reps as logged"} />
-        <Stat label="Training time" value={`${stats.minutes} min`} />
+      <section aria-label={t("Totals")} className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-5">
+        <Stat label={t("This week")} value={`${stats.weekSessions} / ${WEEKLY_GOAL}`} hint={t("sessions, goal {goal}", { goal: WEEKLY_GOAL })} />
+        <Stat label={t("Total sessions")} value={String(stats.sessions)} />
+        <Stat label={t("Completed sets")} value={String(stats.sets)} />
+        <Stat label={t("Reps")} value={String(stats.reps)} hint={stats.seconds > 0 ? t("plus {n} s of carries/holds", { n: stats.seconds }) : t("per-side reps as logged")} />
+        <Stat label={t("Training time")} value={`${stats.minutes} min`} />
       </section>
 
       <section className="rounded-xl border bg-card p-5" aria-labelledby="weeks-heading">
         <h2 id="weeks-heading" className="text-lg font-bold">
-          Sessions per week
+          {t("Sessions per week")}
         </h2>
-        <p className="text-sm text-muted-foreground">Last 8 weeks. The line marks the goal of {WEEKLY_GOAL}.</p>
+        <p className="text-sm text-muted-foreground">{t("Last 8 weeks. The line marks the goal of {goal}.", { goal: WEEKLY_GOAL })}</p>
         {stats.sessions === 0 ? (
           <p className="mt-6 rounded-lg border border-dashed p-6 text-center text-sm text-muted-foreground">
-            No completed workouts yet. Your weekly chart appears after your first saved workout.
+            {t("No completed workouts yet. Your weekly chart appears after your first saved workout.")}
           </p>
         ) : (
           <ChartContainer config={weekConfig} className="mt-4 h-56 w-full">
@@ -141,32 +144,32 @@ function ProgressPage() {
 
       <section className="rounded-xl border bg-card p-5" aria-labelledby="filters-heading">
         <h2 id="filters-heading" className="text-lg font-bold">
-          Filters
+          {t("Filters")}
         </h2>
-        <p className="text-sm text-muted-foreground">Apply to exercise progression and history below.</p>
+        <p className="text-sm text-muted-foreground">{t("Apply to exercise progression and history below.")}</p>
         <div className="mt-4 grid gap-3 sm:grid-cols-3">
           <Select value={type} onValueChange={(value) => setSearch({ type: value })}>
-            <SelectTrigger className="h-11" aria-label="Workout filter">
+            <SelectTrigger className="h-11" aria-label={t("Workout filter")}>
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">All workouts</SelectItem>
-              <SelectItem value="A">Workout A</SelectItem>
-              <SelectItem value="B">Workout B</SelectItem>
+              <SelectItem value="all">{t("All workouts")}</SelectItem>
+              <SelectItem value="A">{t("Workout A")}</SelectItem>
+              <SelectItem value="B">{t("Workout B")}</SelectItem>
             </SelectContent>
           </Select>
           <Select value={range} onValueChange={(value) => setSearch({ range: value })}>
-            <SelectTrigger className="h-11" aria-label="Period filter">
+            <SelectTrigger className="h-11" aria-label={t("Period filter")}>
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">All time</SelectItem>
-              <SelectItem value="4w">Last 4 weeks</SelectItem>
-              <SelectItem value="12w">Last 12 weeks</SelectItem>
+              <SelectItem value="all">{t("All time")}</SelectItem>
+              <SelectItem value="4w">{t("Last 4 weeks")}</SelectItem>
+              <SelectItem value="12w">{t("Last 12 weeks")}</SelectItem>
             </SelectContent>
           </Select>
           <Select value={exercise} onValueChange={(value) => setSearch({ exercise: value })}>
-            <SelectTrigger className="h-11" aria-label="Exercise">
+            <SelectTrigger className="h-11" aria-label={t("Exercise")}>
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -185,11 +188,11 @@ function ProgressPage() {
           {exerciseName(exercise)}
         </h2>
         <p className="text-sm text-muted-foreground">
-          {exerciseDef?.region} · best completed load per workout, then every completed set.
+          {exerciseDef && t(exerciseDef.region)} · {t("best completed load per workout, then every completed set.")}
         </p>
         {progression.length === 0 ? (
           <p className="mt-6 rounded-lg border border-dashed p-6 text-center text-sm text-muted-foreground">
-            No completed sets for this exercise{type !== "all" || range !== "all" ? " with these filters" : " yet"}.
+            {type !== "all" || range !== "all" ? t("No completed sets for this exercise with these filters.") : t("No completed sets for this exercise yet.")}
           </p>
         ) : (
           <>
@@ -206,10 +209,10 @@ function ProgressPage() {
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Date</TableHead>
-                    <TableHead>Workout</TableHead>
-                    <TableHead>Set</TableHead>
-                    <TableHead>Weight</TableHead>
+                    <TableHead>{t("Date")}</TableHead>
+                    <TableHead>{t("Workout")}</TableHead>
+                    <TableHead>{t("Set")}</TableHead>
+                    <TableHead>{t("Weight")}</TableHead>
                     <TableHead>{unitLabel(exerciseDef)}</TableHead>
                   </TableRow>
                 </TableHeader>
@@ -234,19 +237,20 @@ function ProgressPage() {
 
       <section className="rounded-xl border bg-card p-5" aria-labelledby="history-heading">
         <h2 id="history-heading" className="text-lg font-bold">
-          History
+          {t("History")}
         </h2>
         <p className="text-sm text-muted-foreground">
-          {filtered.length} {filtered.length === 1 ? "workout" : "workouts"}
-          {filtered.length !== counted.length ? ` of ${counted.length}` : ""}
+          {filtered.length === counted.length
+            ? t("{n} workouts", { n: filtered.length })
+            : t("Workouts shown: {shown} of {total}", { shown: filtered.length, total: counted.length })}
         </p>
         {filtered.length === 0 ? (
           <div className="mt-6 rounded-lg border border-dashed p-6 text-center text-sm text-muted-foreground">
-            {counted.length === 0 ? "Nothing logged yet. Your saved workouts will be listed here." : "No workouts match these filters."}
+            {counted.length === 0 ? t("Nothing logged yet. Your saved workouts will be listed here.") : t("No workouts match these filters.")}
             {counted.length === 0 && (
               <div className="mt-4">
                 <Button asChild size="sm">
-                  <Link to="/training">Go to Training</Link>
+                  <Link to="/training">{t("Go to Training")}</Link>
                 </Button>
               </div>
             )}
@@ -261,7 +265,7 @@ function ProgressPage() {
                     <span className="min-w-0 flex-1">
                       <span className="block font-medium">{formatDate(session.date)}</span>
                       <span className="block text-sm font-normal text-muted-foreground">
-                        {WORKOUTS[session.workoutType].name} · {totals.completedSets} sets
+                        {t(WORKOUTS[session.workoutType].name)} · {t("{n} sets", { n: totals.completedSets })}
                         {session.durationMinutes !== null ? ` · ${session.durationMinutes} min` : ""}
                       </span>
                     </span>
@@ -273,18 +277,18 @@ function ProgressPage() {
                         <div key={`${entry.key}-${index}`}>
                           <p className="text-sm font-medium">
                             {exerciseName(entry.key)}
-                            {entry.skipped && <span className="font-normal text-muted-foreground"> · skipped</span>}
+                            {entry.skipped && <span className="font-normal text-muted-foreground"> · {t("skipped")}</span>}
                             {!entry.skipped && entry.key !== entry.plannedKey && (
-                              <span className="font-normal text-muted-foreground"> · replaced {exerciseName(entry.plannedKey)}</span>
+                              <span className="font-normal text-muted-foreground"> · {t("replaced {name}", { name: exerciseName(entry.plannedKey) })}</span>
                             )}
                           </p>
                           {!entry.skipped && (
                             <ul className="mt-1 space-y-0.5 text-sm text-muted-foreground">
                               {entry.sets.map((set, setIndex) => (
                                 <li key={setIndex} className="tabular-nums">
-                                  Set {setIndex + 1}: {weightLabel(set.weight)} × {set.value ?? "—"}{" "}
-                                  {def?.unit === "seconds" ? "s" : "reps"}
-                                  {def?.perSide ? " per side" : ""} · {set.completed && (set.value ?? 0) > 0 ? "completed" : "not completed"}
+                                  {t("Set {n}", { n: setIndex + 1 })}: {weightLabel(set.weight)} ×{" "}
+                                  {set.value === null ? "—" : t(def?.unit === "seconds" ? "{n} s" : "{n} reps", { n: set.value })}
+                                  {def?.perSide ? ` ${t("per side")}` : ""} · {set.completed && (set.value ?? 0) > 0 ? t("completed") : t("not completed")}
                                 </li>
                               ))}
                             </ul>
@@ -292,13 +296,13 @@ function ProgressPage() {
                         </div>
                       );
                     })}
-                    {session.notes && <p className="whitespace-pre-wrap text-sm">Notes: {session.notes}</p>}
+                    {session.notes && <p className="whitespace-pre-wrap text-sm">{t("Notes: {notes}", { notes: session.notes })}</p>}
                     <p className="text-xs text-muted-foreground">
-                      Warm-up: {session.warmupDone.length} of 6 steps ticked
+                      {t("Warm-up: {done} of {total} steps ticked", { done: session.warmupDone.length, total: 6 })}
                     </p>
                     <Button asChild variant="outline" size="sm">
                       <Link to="/session/$id" params={{ id: session.id }}>
-                        Edit or delete
+                        {t("Edit or delete")}
                       </Link>
                     </Button>
                   </AccordionContent>
@@ -311,20 +315,20 @@ function ProgressPage() {
 
       <section className="rounded-xl border bg-card p-5" aria-labelledby="roadmap-heading">
         <h2 id="roadmap-heading" className="text-lg font-bold">
-          12-week beginner roadmap
+          {t("12-week beginner roadmap")}
         </h2>
-        <p className="text-sm text-muted-foreground">Guidance only. Move on when the current stage feels easy, not because the calendar says so.</p>
+        <p className="text-sm text-muted-foreground">{t("Guidance only. Move on when the current stage feels easy, not because the calendar says so.")}</p>
         <ol className="mt-4 grid gap-3 sm:grid-cols-2">
           {ROADMAP.map((stage) => (
             <li key={stage.weeks} className="rounded-lg border p-4">
-              <p className="text-sm text-primary">{stage.weeks}</p>
-              <p className="mt-0.5 font-semibold">{stage.title}</p>
-              <p className="mt-1 text-sm text-muted-foreground">{stage.detail}</p>
+              <p className="text-sm text-primary">{t(stage.weeks)}</p>
+              <p className="mt-0.5 font-semibold">{t(stage.title)}</p>
+              <p className="mt-1 text-sm text-muted-foreground">{t(stage.detail)}</p>
             </li>
           ))}
         </ol>
         <p className="mt-4 text-sm text-muted-foreground">
-          This is a safer custom adaptation for a beginner, not the original programs it draws on:
+          {t("This is a safer custom adaptation for a beginner, not the original programs it draws on:")}
         </p>
         <ul className="mt-2 space-y-1 text-sm">
           {ROADMAP_SOURCES.map((source) => (
