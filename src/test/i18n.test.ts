@@ -7,7 +7,45 @@ import { MESSAGES } from "@/lib/translations";
 const known = new Set(Object.keys(MESSAGES));
 const placeholders = (text: string) => [...new Set(text.match(/\{\w+\}/g) ?? [])].sort();
 
+const sources = import.meta.glob<string>(["/src/**/*.{ts,tsx}", "!/src/test/**"], {
+  query: "?raw",
+  import: "default",
+  eager: true,
+});
+
+/** String literals in the text argument of every translation call, including both ternary branches. */
+function translatedLiterals(code: string): string[] {
+  const found: string[] = [];
+  const call = /(?<![\w.])(?:t|translateNow)\(|translate\(getLang\(\), /g;
+  for (const match of code.matchAll(call)) {
+    let depth = 0;
+    let compared = false;
+    for (let i = match.index + match[0].length; i < code.length; i += 1) {
+      const char = code[i] ?? "";
+      if (char === '"') {
+        let end = i + 1;
+        while (code[end] !== '"') end += code[end] === "\\" ? 2 : 1;
+        if (!compared) found.push(JSON.parse(code.slice(i, end + 1)) as string);
+        compared = false;
+        i = end;
+      } else if ("([{".includes(char)) depth += 1;
+      else if (")]}".includes(char)) {
+        if (depth === 0) break;
+        depth -= 1;
+      } else if (char === "," && depth === 0) break;
+      else if (code.startsWith("===", i)) compared = true;
+    }
+  }
+  return found;
+}
+
 describe("translations", () => {
+  it("exist for every literal the screens translate", () => {
+    const literals = Object.values(sources).flatMap(translatedLiterals);
+    expect(literals.length).toBeGreaterThan(200);
+    expect(literals.filter((text) => !known.has(text))).toEqual([]);
+  });
+
   it("cover all training content", () => {
     const content = [
       ...Object.values(EXERCISES).flatMap((e) => [e.name, e.region]),
