@@ -216,6 +216,8 @@ export type Video = {
   title: string;
   start?: number;
   end?: number;
+  /** Own preview picture, for clips cut from one longer video that share a YouTube thumbnail. */
+  still?: string;
 };
 
 const SHOULDER_ROLL: Video = {
@@ -232,6 +234,7 @@ export const VIDEOS: Record<string, Video> = {
     title: "Kreuzheben (German)",
     start: 77,
     end: 158,
+    still: "/stills/deadlift.jpg",
   },
   "goblet-squat": {
     videoId: "SYeriR0tzbM",
@@ -239,6 +242,7 @@ export const VIDEOS: Record<string, Video> = {
     title: "Goblet Squat (German)",
     start: 531,
     end: 583,
+    still: "/stills/goblet-squat.jpg",
   },
   "supported-row": {
     videoId: "SYeriR0tzbM",
@@ -246,6 +250,7 @@ export const VIDEOS: Record<string, Video> = {
     title: "Rudern (German)",
     start: 594,
     end: 660,
+    still: "/stills/supported-row.jpg",
   },
   "suitcase-carry": {
     videoId: "SYeriR0tzbM",
@@ -253,6 +258,7 @@ export const VIDEOS: Record<string, Video> = {
     title: "Koffertragen (German)",
     start: 676,
     end: 712,
+    still: "/stills/suitcase-carry.jpg",
   },
   "reverse-lunge": { videoId: "gWN9epxFqX8", channel: "Onnit", title: "Goblet Reverse Lunge" },
   swing: {
@@ -261,6 +267,7 @@ export const VIDEOS: Record<string, Video> = {
     title: "Swing (German)",
     start: 159,
     end: 305,
+    still: "/stills/swing.jpg",
   },
   "bw-hip-hinge": {
     videoId: "SYeriR0tzbM",
@@ -268,6 +275,7 @@ export const VIDEOS: Record<string, Video> = {
     title: "Hip Hinge ohne Gewicht (German)",
     start: 43,
     end: 78,
+    still: "/stills/bw-hip-hinge.jpg",
   },
   "elevated-deadlift": {
     videoId: "wmuwz9hEHuU",
@@ -294,6 +302,7 @@ export const VIDEOS: Record<string, Video> = {
     title: "Koffertragen und Halten (German)",
     start: 676,
     end: 712,
+    still: "/stills/suitcase-hold.jpg",
   },
   "unloaded-march": { videoId: "oNmQEw7ipMQ", channel: "LPS Athletic", title: "Standing March" },
   "supported-reverse-lunge": {

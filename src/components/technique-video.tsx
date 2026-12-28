@@ -25,7 +25,7 @@ export function TechniqueVideo({ video, name }: { video: Video; name: string }) 
           aria-label={`Play ${name} video by ${video.channel}`}
         >
           <img
-            src={youtubeThumbUrl(video.videoId)}
+            src={video.still ?? youtubeThumbUrl(video.videoId)}
             alt=""
             loading="lazy"
             className="size-full object-cover opacity-80 transition-opacity group-hover:opacity-100"

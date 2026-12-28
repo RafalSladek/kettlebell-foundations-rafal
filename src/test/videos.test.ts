@@ -1,3 +1,4 @@
+import { existsSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 import {
@@ -21,6 +22,12 @@ describe("technique videos", () => {
   it("lists the 32 beginner library exercises once each", () => {
     expect(new Set(LIBRARY.map((item) => item.name)).size).toBe(32);
     expect(new Set(LIBRARY.map((item) => item.video.videoId)).size).toBe(32);
+  });
+
+  it("has the picture file for every still", () => {
+    for (const video of Object.values(VIDEOS)) {
+      if (video.still) expect(existsSync(`public${video.still}`), video.still).toBe(true);
+    }
   });
 
   it("passes start and end seconds to the player", () => {
