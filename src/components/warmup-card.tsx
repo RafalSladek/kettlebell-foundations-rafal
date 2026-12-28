@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { ExternalLink, Pause, Play } from "lucide-react";
 
+import { ExerciseVideo } from "@/components/exercise-video";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { NHS_WARMUP_SOURCE, NHS_WARMUP_VIDEO, WARMUP_STEPS } from "@/lib/program";
@@ -86,6 +87,11 @@ export function WarmupCard({
                 {running ? <Pause /> : <Play />}
                 {clock(remaining)}
               </Button>
+              {step.video && (
+                <div className="col-span-2 col-start-2">
+                  <ExerciseVideo video={step.video} name={step.title} />
+                </div>
+              )}
             </li>
           );
         })}

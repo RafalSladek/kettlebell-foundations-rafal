@@ -1,19 +1,20 @@
 import { useState } from "react";
 import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
-import { ExternalLink, Play } from "lucide-react";
 import { toast } from "sonner";
 
+import { ExerciseVideo } from "@/components/exercise-video";
+import { TechniqueVideo, VideoLink } from "@/components/technique-video";
 import { RouteError, RouteNotFound, RoutePending } from "@/components/route-states";
+import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { reviewsQuery, saveSettings, setReviewed, settingsQuery } from "@/lib/diary-queries";
 import {
   EXERCISES,
+  LIBRARY,
   TUTORIALS,
+  VIDEOS,
   exerciseName,
-  youtubeEmbedUrl,
-  youtubeThumbUrl,
-  youtubeWatchUrl,
   type Tutorial,
 } from "@/lib/program";
 
@@ -101,6 +102,8 @@ function ExercisesPage() {
           />
         ))}
       </div>
+
+      <BeginnerLibrary />
     </div>
   );
 }
@@ -120,34 +123,15 @@ function TutorialCard({
   onReviewed: (key: string, checked: boolean) => void;
   onSwingReady: (checked: boolean) => void;
 }) {
-  const [playing, setPlaying] = useState(false);
+  const [alternative, setAlternative] = useState<string | null>(null);
+  const video = VIDEOS[tutorial.key];
   const def = EXERCISES[tutorial.key];
   const name = tutorial.key === "swing" ? "Two-hand swing" : exerciseName(tutorial.key);
   const reviewId = `reviewed-${tutorial.key}`;
 
   return (
     <article className="flex flex-col overflow-hidden rounded-xl border bg-card">
-      <div className="relative aspect-video bg-muted">
-        {playing ? (
-          <iframe
-            src={youtubeEmbedUrl(tutorial.videoId)}
-            title={`${name} tutorial by ${tutorial.channel}`}
-            className="absolute inset-0 size-full"
-            allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; fullscreen"
-            referrerPolicy="strict-origin-when-cross-origin"
-            allowFullScreen
-          />
-        ) : (
-          <button type="button" onClick={() => setPlaying(true)} className="group absolute inset-0 size-full" aria-label={`Play ${name} tutorial by ${tutorial.channel}`}>
-            <img src={youtubeThumbUrl(tutorial.videoId)} alt="" loading="lazy" className="size-full object-cover opacity-80 transition-opacity group-hover:opacity-100" />
-            <span className="absolute inset-0 flex items-center justify-center">
-              <span className="flex size-14 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg">
-                <Play className="size-6 translate-x-0.5" />
-              </span>
-            </span>
-          </button>
-        )}
-      </div>
+      {video && <TechniqueVideo video={video} name={name} />}
 
       <div className="flex flex-1 flex-col gap-4 p-5">
         <div>
@@ -156,11 +140,11 @@ function TutorialCard({
             {def?.region}
             {tutorial.optional ? " · optional, not part of the baseline" : ""}
           </p>
-          <p className="mt-2 text-sm">
-            <a href={youtubeWatchUrl(tutorial.videoId)} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 underline underline-offset-4">
-              {tutorial.channel}: {tutorial.videoTitle} <ExternalLink className="size-3.5 shrink-0" />
-            </a>
-          </p>
+          {video && (
+            <p className="mt-2 text-sm">
+              <VideoLink video={video} />
+            </p>
+          )}
           <p className="mt-1 text-xs text-muted-foreground">
             The video plays through YouTube's privacy-enhanced player. If it doesn't load, use the link to open it on YouTube.
           </p>
@@ -207,9 +191,31 @@ function TutorialCard({
         {def && def.alternatives.length > 0 && (
           <div>
             <h3 className="text-sm font-semibold">If it hurts or feels too much</h3>
-            <p className="mt-2 text-sm text-muted-foreground">
-              {def.alternatives.map((key) => exerciseName(key)).join(" · ")}
-            </p>
+            <div className="mt-2 flex flex-wrap gap-2">
+              {def.alternatives.map((key) => (
+                <Button
+                  key={key}
+                  type="button"
+                  size="sm"
+                  variant={alternative === key ? "secondary" : "outline"}
+                  className="h-auto min-h-9 whitespace-normal text-left"
+                  aria-expanded={alternative === key}
+                  onClick={() => setAlternative(alternative === key ? null : key)}
+                >
+                  {exerciseName(key)}
+                </Button>
+              ))}
+            </div>
+            {alternative && VIDEOS[alternative] && (
+              <div className="mt-3 space-y-2 text-sm">
+                <TechniqueVideo
+                  key={alternative}
+                  video={VIDEOS[alternative]}
+                  name={exerciseName(alternative)}
+                />
+                <VideoLink video={VIDEOS[alternative]} />
+              </div>
+            )}
           </div>
         )}
 
@@ -221,5 +227,25 @@ function TutorialCard({
         </div>
       </div>
     </article>
+  );
+}
+
+function BeginnerLibrary() {
+  return (
+    <section className="rounded-xl border bg-card p-5">
+      <h2 className="text-lg font-bold">Beginner kettlebell library</h2>
+      <p className="mt-1 text-sm text-muted-foreground">
+        {LIBRARY.length} exercises to watch. They are not logged and do not change Workout A or B.
+      </p>
+      <ul className="mt-3 grid gap-x-6 lg:grid-cols-2">
+        {LIBRARY.map((item) => (
+          <li key={item.name} className="border-t py-3">
+            <h3 className="text-sm font-semibold">{item.name}</h3>
+            {item.caution && <p className="text-xs text-muted-foreground">{item.caution}</p>}
+            <ExerciseVideo video={item.video} name={item.name} />
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }

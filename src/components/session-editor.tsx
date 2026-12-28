@@ -4,6 +4,7 @@ import { Link } from "@tanstack/react-router";
 import { AlertTriangle, Check, CloudOff, Loader2, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 
+import { ExerciseVideo } from "@/components/exercise-video";
 import { RestTimer } from "@/components/rest-timer";
 import { WarmupCard } from "@/components/warmup-card";
 import {
@@ -61,6 +62,7 @@ import {
 import {
   EQUIPMENT,
   EXERCISES,
+  VIDEOS,
   WORKOUTS,
   exerciseName,
   targetLabel,
@@ -404,6 +406,8 @@ export function SessionEditor({
                 {exercise.skipped ? "Undo skip" : "Skip"}
               </Button>
             </div>
+
+            {!exercise.skipped && <ExerciseVideo key={exercise.key} exerciseKey={exercise.key} video={VIDEOS[exercise.key]} name={exerciseName(exercise.key)} />}
 
             {exercise.skipped ? (
               <p className="mt-3 text-sm text-muted-foreground">Skipped. Nothing from this exercise is counted.</p>

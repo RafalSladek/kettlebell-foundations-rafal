@@ -209,11 +209,250 @@ export function weightLabel(weight: number): string {
   return weight === 0 ? "Bodyweight" : `${weight} kg`;
 }
 
-export type Tutorial = {
-  key: string;
+/** A YouTube video; start and end are seconds, used to play only the relevant part. */
+export type Video = {
   videoId: string;
   channel: string;
-  videoTitle: string;
+  title: string;
+  start?: number;
+  end?: number;
+};
+
+const SHOULDER_ROLL: Video = {
+  videoId: "-Al0NGIZLJk",
+  channel: "Wellen",
+  title: "Shoulder Roll",
+  start: 6,
+};
+
+export const VIDEOS: Record<string, Video> = {
+  deadlift: {
+    videoId: "SYeriR0tzbM",
+    channel: "Sebastian Müller",
+    title: "Kreuzheben (German)",
+    start: 77,
+    end: 158,
+  },
+  "goblet-squat": {
+    videoId: "SYeriR0tzbM",
+    channel: "Sebastian Müller",
+    title: "Goblet Squat (German)",
+    start: 531,
+    end: 583,
+  },
+  "supported-row": {
+    videoId: "SYeriR0tzbM",
+    channel: "Sebastian Müller",
+    title: "Rudern (German)",
+    start: 594,
+    end: 660,
+  },
+  "suitcase-carry": {
+    videoId: "SYeriR0tzbM",
+    channel: "Sebastian Müller",
+    title: "Koffertragen (German)",
+    start: 676,
+    end: 712,
+  },
+  "reverse-lunge": { videoId: "gWN9epxFqX8", channel: "Onnit", title: "Goblet Reverse Lunge" },
+  swing: {
+    videoId: "SYeriR0tzbM",
+    channel: "Sebastian Müller",
+    title: "Swing (German)",
+    start: 159,
+    end: 305,
+  },
+  "bw-hip-hinge": {
+    videoId: "SYeriR0tzbM",
+    channel: "Sebastian Müller",
+    title: "Hip Hinge ohne Gewicht (German)",
+    start: 43,
+    end: 78,
+  },
+  "elevated-deadlift": {
+    videoId: "wmuwz9hEHuU",
+    channel: "StrongStrides",
+    title: "Elevated Kettlebell Deadlift",
+  },
+  "bw-squat": { videoId: "-jRc6lLThJA", channel: "Wellen", title: "How To Properly Do A Squat" },
+  "sit-to-stand": {
+    videoId: "eutszbtbJM8",
+    channel: "Wellen",
+    title: "How To Do A Sit To Stand",
+    start: 19,
+  },
+  "band-row": {
+    videoId: "WkNuYbWZ8g8",
+    channel: "Whats Up Dude",
+    title: "Resistance Band Rows",
+    start: 18,
+    end: 73,
+  },
+  "suitcase-hold": {
+    videoId: "SYeriR0tzbM",
+    channel: "Sebastian Müller",
+    title: "Koffertragen und Halten (German)",
+    start: 676,
+    end: 712,
+  },
+  "unloaded-march": { videoId: "oNmQEw7ipMQ", channel: "LPS Athletic", title: "Standing March" },
+  "supported-reverse-lunge": {
+    videoId: "azx15iak_X0",
+    channel: "PartnerMD",
+    title: "Reverse Lunge with Chair Support",
+  },
+  "split-squat": { videoId: "j7Z12Zl15_Q", channel: "Wellen", title: "How To Do A Standing Lunge" },
+};
+
+const OVERHEAD = "Overhead: not in your plan. Skip it if your shoulder complains.";
+const FAST = "Fast lift: learn a reliable hip hinge first. Not in your plan.";
+
+/**
+ * Beginner list from thefitnessphantom.com "List of all kettlebell exercises". Watch only:
+ * these are not loggable, so none of them becomes a stored exercise key.
+ */
+export const LIBRARY: { name: string; video: Video; caution?: string }[] = [
+  {
+    name: "Around the World",
+    video: { videoId: "kaEzqgSvmsA", channel: "Onnit", title: "Kettlebell Exercise: Around the Hips or Around the World" },
+  },
+  {
+    name: "Russian Swing",
+    video: { videoId: "tjSGgsLpSLY", channel: "Functional Bodybuilding", title: "Russian Kettlebell Swing" },
+    caution: FAST,
+  },
+  {
+    name: "Single-Arm Clean",
+    video: { videoId: "TQT7hBXVcOo", channel: "Functional Bodybuilding", title: "Single Arm Kettlebell Clean" },
+    caution: FAST,
+  },
+  {
+    name: "Kettlebell Squat",
+    video: { videoId: "U-8AxRHCr3M", channel: "Functional Bodybuilding", title: "Kettlebell Rack Squat" },
+  },
+  {
+    name: "Standing Press",
+    video: { videoId: "SKFMLFWUDu0", channel: "Functional Bodybuilding", title: "Kettlebell Shoulder Press" },
+    caution: OVERHEAD,
+  },
+  {
+    name: "Half-Kneeling Press",
+    video: { videoId: "wlAJN3GzJWA", channel: "Functional Bodybuilding", title: "Half Kneeling Single Arm Kettlebell Press" },
+    caution: OVERHEAD,
+  },
+  {
+    name: "Curl",
+    video: { videoId: "YzTfq9VaQKs", channel: "Functional Bodybuilding", title: "Kettlebell Horn Curls" },
+  },
+  {
+    name: "Snatch",
+    video: { videoId: "qxHG6E00rF8", channel: "Functional Bodybuilding", title: "Kettlebell Snatch From Floor" },
+    caution: OVERHEAD,
+  },
+  {
+    name: "Goblet Squat",
+    video: { videoId: "5ZzkcZbFyJo", channel: "Functional Bodybuilding", title: "Goblet Squat" },
+  },
+  {
+    name: "Lunge",
+    video: { videoId: "FKrUoffD_W4", channel: "Functional Bodybuilding", title: "Kettlebell Suitcase Reverse Lunge Alternating" },
+  },
+  {
+    name: "Bob and Weave",
+    video: { videoId: "mzEtR5GOLdc", channel: "OriGym", title: "How To Do The Kettlebell Bob and Weave" },
+  },
+  {
+    name: "Suitcase Deadlift",
+    video: { videoId: "Lv8XrvOVUWM", channel: "Functional Bodybuilding", title: "Kettlebell Suitcase Deadlift" },
+  },
+  {
+    name: "Halo",
+    video: { videoId: "OhQBFqOJQJE", channel: "Functional Bodybuilding", title: "Kettlebell Halo" },
+  },
+  {
+    name: "Farmer's Walk",
+    video: { videoId: "tAg7hMaqCnk", channel: "Functional Bodybuilding", title: "Kettlebell Farmer Carry" },
+  },
+  {
+    name: "Floor Press",
+    video: { videoId: "92jxGAMZI00", channel: "Functional Bodybuilding", title: "Single Arm Kettlebell Floor Press" },
+  },
+  {
+    name: "Clamshell",
+    video: { videoId: "vox2PmbW9wQ", channel: "RE-COMP fitness lab", title: "Kettlebell clamshell" },
+  },
+  {
+    name: "Suitcase Row",
+    video: { videoId: "Mbjwz_FOCi0", channel: "Greg Brookes", title: "Kettlebell Suitcase Row" },
+  },
+  {
+    name: "Pullover",
+    video: { videoId: "C9WHRsKJQ9k", channel: "OPEX Fitness", title: "Kettlebell Pullover" },
+  },
+  {
+    name: "Step Up",
+    video: { videoId: "3HUEab31fks", channel: "Functional Bodybuilding", title: "Kettlebell Suitcase Box Step Up" },
+  },
+  {
+    name: "Side Bend",
+    video: { videoId: "rLy3w99jtdQ", channel: "Functional Bodybuilding", title: "KB Side Bend" },
+  },
+  {
+    name: "Push-Up",
+    video: { videoId: "6aMmSehlZTk", channel: "Functional Bodybuilding", title: "Kettlebell Push Up" },
+  },
+  {
+    name: "Walking Lunge",
+    video: { videoId: "OFSepehKEsg", channel: "Functional Bodybuilding", title: "Kettlebell Suitcase Walking Lunges" },
+  },
+  {
+    name: "Push Press",
+    video: { videoId: "KUsZAGWd0VQ", channel: "Functional Bodybuilding", title: "Single Arm Kettlebell Push Press" },
+    caution: OVERHEAD,
+  },
+  {
+    name: "Upright Row",
+    video: { videoId: "OXKJC6koW2A", channel: "Functional Bodybuilding", title: "Kettlebell Upright Rows" },
+  },
+  {
+    name: "Tripod Hip Row",
+    video: { videoId: "rRP1yArvk3U", channel: "Functional Bodybuilding", title: "Tripod KB Hip Row" },
+  },
+  {
+    name: "Overhead Carry",
+    video: { videoId: "UTV5o4Oi2KM", channel: "Functional Bodybuilding", title: "Single Arm Kettlebell Overhead Carry" },
+    caution: OVERHEAD,
+  },
+  {
+    name: "Lateral Squat",
+    video: { videoId: "r6VAgZ4i_SM", channel: "E3 Rehab Exercise Library", title: "Kettlebell Goblet Lateral Squat" },
+  },
+  {
+    name: "One-Arm Press",
+    video: { videoId: "Qve98qQFfDQ", channel: "Functional Bodybuilding", title: "Single Arm Kettlebell Press" },
+    caution: OVERHEAD,
+  },
+  {
+    name: "Glute Bridge",
+    video: { videoId: "mnzEGjv0IQQ", channel: "Functional Bodybuilding", title: "KB Glute Bridges" },
+  },
+  {
+    name: "Crush Grip Push-Up",
+    video: { videoId: "ElQbK3RxOG8", channel: "Synergy Strength and Sports Therapy", title: "Crush grip KB push-ups" },
+  },
+  {
+    name: "Bottoms-Up Press",
+    video: { videoId: "vvXzMUXIYaI", channel: "Functional Bodybuilding", title: "Single Arm Bottoms Up Kettlebell Press" },
+    caution: OVERHEAD,
+  },
+  {
+    name: "Slingshot",
+    video: { videoId: "uwwlJAwn5zM", channel: "Greg Brookes", title: "How to Perform the Kettlebell Slingshot" },
+  },
+];
+
+export type Tutorial = {
+  key: string;
   cues: string[];
   mistakes: string[];
   startWeight: string;
@@ -223,9 +462,6 @@ export type Tutorial = {
 export const TUTORIALS: Tutorial[] = [
   {
     key: "deadlift",
-    videoId: "l6gDwf3xC6s",
-    channel: "Onnit",
-    videoTitle: "Kettlebell Deadlift | Exercise Tutorial",
     cues: [
       "Stand over the bell with it between your ankles, feet about hip width.",
       "Push your hips back and keep a long, neutral spine as you reach down.",
@@ -243,9 +479,6 @@ export const TUTORIALS: Tutorial[] = [
   },
   {
     key: "goblet-squat",
-    videoId: "MWHIs0zxkCU",
-    channel: "NASM",
-    videoTitle: "How to do a Kettlebell Goblet Squat",
     cues: [
       "Hold the bell by the horns close to your chest, elbows tucked.",
       "Feet about shoulder width, toes slightly out.",
@@ -263,9 +496,6 @@ export const TUTORIALS: Tutorial[] = [
   },
   {
     key: "supported-row",
-    videoId: "l_cgMGUbFfc",
-    channel: "Mark Wildman",
-    videoTitle: "Kettlebell Single Arm Bench Supported Row",
     cues: [
       "Place one hand and the same-side knee on a bench, back flat like a table.",
       "Let the bell hang under the shoulder with a relaxed neck.",
@@ -283,9 +513,6 @@ export const TUTORIALS: Tutorial[] = [
   },
   {
     key: "suitcase-carry",
-    videoId: "SXf6ePnQMJ8",
-    channel: "Elite Performance Institute",
-    videoTitle: "Kettlebell Suitcase Carry & Variations",
     cues: [
       "Pick the bell up with a deadlift, not by bending sideways.",
       "Stand tall with shoulders level and ribs stacked over hips.",
@@ -303,9 +530,6 @@ export const TUTORIALS: Tutorial[] = [
   },
   {
     key: "reverse-lunge",
-    videoId: "gWN9epxFqX8",
-    channel: "Onnit",
-    videoTitle: "Kettlebell Goblet Reverse Lunge",
     cues: [
       "Start tall, then step one foot straight back.",
       "Lower until the back knee hovers at a comfortable height.",
@@ -323,9 +547,6 @@ export const TUTORIALS: Tutorial[] = [
   },
   {
     key: "swing",
-    videoId: "EIyOdqTf3r8",
-    channel: "Mark Wildman",
-    videoTitle: "Kettlebell Exercises - 2 Handed Swing",
     optional: true,
     cues: [
       "The swing is a hip hinge, not a squat and not an arm lift.",
@@ -346,51 +567,60 @@ export const TUTORIALS: Tutorial[] = [
 
 export const TUTORIAL_KEYS = TUTORIALS.map((t) => t.key);
 
-export function youtubeWatchUrl(id: string): string {
-  return `https://www.youtube.com/watch?v=${id}`;
+export function youtubeWatchUrl(video: Video): string {
+  const at = video.start ? `&t=${video.start}s` : "";
+  return `https://www.youtube.com/watch?v=${video.videoId}${at}`;
 }
-export function youtubeEmbedUrl(id: string): string {
-  return `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0`;
+export function youtubeEmbedUrl(video: Video): string {
+  const start = video.start ? `&start=${video.start}` : "";
+  const end = video.end ? `&end=${video.end}` : "";
+  return `https://www.youtube-nocookie.com/embed/${video.videoId}?autoplay=1&rel=0${start}${end}`;
 }
 export function youtubeThumbUrl(id: string): string {
   return `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
 }
 
-export type WarmupStep = { id: string; title: string; detail: string; seconds: number };
+export type WarmupStep = { id: string; title: string; detail: string; seconds: number; video?: Video | undefined };
 
 export const WARMUP_STEPS: WarmupStep[] = [
   {
     id: "march",
+    video: VIDEOS["unloaded-march"],
     title: "Gentle march or brisk walk",
     detail: "Easy pace, relaxed arms. Just enough to feel warmer.",
     seconds: 120,
   },
   {
     id: "shoulders",
+    video: SHOULDER_ROLL,
     title: "Small shoulder and shoulder-blade movements",
     detail: "Small, comfortable circles and shrugs. Stay out of any painful range.",
     seconds: 60,
   },
   {
     id: "hinge",
+    video: VIDEOS["bw-hip-hinge"],
     title: "Unloaded hip hinge",
     detail: "8–10 reps. Hips back, long spine, hands sliding down the thighs.",
     seconds: 60,
   },
   {
     id: "squat",
+    video: VIDEOS["bw-squat"],
     title: "Bodyweight squat",
     detail: "8 reps to a comfortable depth.",
     seconds: 60,
   },
   {
     id: "lunge",
+    video: VIDEOS["supported-reverse-lunge"],
     title: "Supported reverse lunge",
     detail: "5 per side, holding a support, comfortable range only.",
     seconds: 60,
   },
   {
     id: "rehearsal",
+    video: VIDEOS["deadlift"],
     title: "Rehearse the first working exercise",
     detail: "Unloaded first, then 5 easy reps with 12 kg only if it feels comfortably light.",
     seconds: 120,
