@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Commands
 
-Use Bun, not the `npm i` shown in the README: `bun.lock` is the committed lockfile, and the rule in `bunfig.toml` that blocks package versions published less than 24 hours ago applies only to Bun.
+Use Bun, not npm: `bun.lock` is the committed lockfile, and the rule in `bunfig.toml` that blocks package versions published less than 24 hours ago applies only to Bun.
 
 ```sh
 bun install
@@ -24,7 +24,7 @@ bunx eslint <path>         # lint the files you touched
 
 ## Architecture
 
-TanStack Start (SPA mode, static output) + React Query + Supabase, originally built from a Lovable template. The product brief is in `README.md`.
+TanStack Start (SPA mode, static output) + React Query + Supabase. `README.md` describes the app.
 
 **Data flow.** Route loaders call `ensureQueryData`, screens read with `useSuspenseQuery`, and all database access is in `src/lib/diary-queries.ts` using the browser client. The whole session history is fetched at once; statistics, suggestions and progression are derived on the client by the pure functions in `src/lib/diary.ts`. After a write, the cache is patched with `setQueryData` / `upsertInList`.
 
